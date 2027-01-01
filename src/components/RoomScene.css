@@ -1,0 +1,31 @@
+/* From design/dark-room-reference.html. Motion is CSS only and stops for people who ask for less. */
+.scene { position: absolute; display: block; pointer-events: none; }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.4s steps(4, end) infinite; }
+.sway { transform-box: view-box; animation: sway 6s ease-in-out infinite alternate; }
+.eye { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 7s linear infinite; }
+.mote { opacity: 0.35; animation: mote 8s linear infinite; }
+.m2 { animation-delay: -3s; }
+.m3 { animation-delay: -5s; }
+@keyframes flicker {
+  0% { transform: scale(1, 1); }
+  25% { transform: scale(0.9, 1.08); }
+  50% { transform: scale(1.05, 0.94); }
+  75% { transform: scale(0.94, 1.04); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes sway {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes mote {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(3px, -16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame, .sway, .eye, .mote { animation: none; }
+}

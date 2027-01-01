@@ -17,8 +17,8 @@ export default function Projects() {
   const toggle = (id) => {
     const next = open === id ? null : id
     setOpen(next)
-    // The opened project moves to the top of the list, so bring the window back up with it.
-    if (next) requestAnimationFrame(() => cases.current[id]?.closest('.window-body').scrollTo({ top: 0 }))
+    // The opened project moves to the top of the list, so bring the list back up with it.
+    if (next) requestAnimationFrame(() => cases.current[id]?.closest('.panel-body').scrollTo({ top: 0 }))
   }
 
   return (

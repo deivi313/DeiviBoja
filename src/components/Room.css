@@ -1,0 +1,141 @@
+/* The pop-up rooms. Panel measurements come from design/dark-room-reference.html.
+   Everything but the titles uses the village font: the reference's Pixelify Sans and Silkscreen were hard to read. */
+body:has(dialog[open]) { overflow: hidden; }
+
+.room {
+  --ink: #0b0c0f;
+  --slate: #1a1d24;
+  --stone: #2b2e36;
+  --iron: #4b515c;
+  --gold: #b08d4f;
+  --gold-pale: #d9bd7e;
+  --bone: #e4dfd2;
+  --ember: #e0773a;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: var(--ink); color: var(--bone);
+}
+.room::backdrop { background: #0b0c0f; }
+
+/* panel --------------------------------------------------------------------- */
+.panel-place { position: absolute; }
+.panel {
+  position: relative; display: flex; flex-direction: column;
+  width: 100%; height: 100%; padding: 28px 36px;
+  background: var(--slate); border: 6px solid var(--iron);
+  box-shadow: 0 0 0 6px var(--ink), inset 0 0 0 2px var(--ink);
+  font: 400 24px/1.25 var(--body); letter-spacing: 0.012em;
+  animation: arrive 0.24s steps(4, end);
+}
+@keyframes arrive { from { translate: 0 28px; opacity: 0; } }
+
+.bolt { position: absolute; width: 10px; height: 10px; background: var(--gold); box-shadow: inset -2px -2px 0 #6d5530, 0 0 0 2px var(--ink); }
+.bolt-tl { top: 10px; left: 10px; }
+.bolt-tr { top: 10px; right: 10px; }
+.bolt-bl { bottom: 10px; left: 10px; }
+.bolt-br { bottom: 10px; right: 10px; }
+
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 4px solid var(--iron); }
+.panel-title { font: 400 48px/1.1 'Jacquard 24', Georgia, serif; letter-spacing: normal; color: var(--gold-pale); text-shadow: 3px 3px 0 var(--ink); }
+.close { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: var(--ink); color: var(--bone); border: 4px solid var(--iron); cursor: pointer; }
+.close:hover { color: var(--gold-pale); border-color: var(--gold); }
+
+/* The scrollbar sits in the panel's side padding, so text keeps the full width. */
+.panel-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none;
+  margin-right: -26px; padding: 12px 15px 4px 0;
+  scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: var(--iron) var(--ink);
+}
+.actions { display: flex; justify-content: flex-end; padding-top: 16px; }
+
+/* buttons ------------------------------------------------------------------- */
+.room .btn {
+  min-height: 44px; padding: 4px 18px 6px; font: 400 24px/1.1 var(--body); letter-spacing: 0.012em;
+  color: var(--ink); background: var(--ember); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); clip-path: none;
+}
+.room .btn:hover { background: var(--gold-pale); }
+.room .btn:active { translate: 4px 4px; box-shadow: none; }
+.room .panel-body .btn { padding-inline: 14px; }
+.room .btn.quiet, .room .btn.dark { color: var(--bone); background: var(--ink); border-color: var(--iron); }
+.room .btn.quiet:hover, .room .btn.dark:hover { color: var(--gold-pale); border-color: var(--gold); }
+.room .close:focus-visible, .room .btn:focus-visible, .room a:focus-visible { outline: 3px solid var(--gold-pale); outline-offset: 3px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* shared text styles -------------------------------------------------------- */
+.skills dt, .stack h3, .case-more h4, .sheet h4 {
+  margin: 0 0 6px; font: 400 22px/1 var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ember);
+}
+.case h3, .stack h4, .sheet strong, .facts dt { font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--gold-pale); }
+.lead { font-size: 30px; line-height: 1.15; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.chips li { padding: 2px 10px 3px; font-size: 22px; line-height: 1.1; background: var(--ink); border: 2px solid var(--iron); box-shadow: inset 0 -2px 0 var(--stone); }
+
+.points { display: grid; gap: 6px; }
+.points li { position: relative; padding-left: 20px; }
+.points li::before { content: ''; position: absolute; left: 0; top: 11px; width: 8px; height: 8px; background: var(--ember); }
+
+/* rooms --------------------------------------------------------------------- */
+.skills { display: flex; flex-direction: column; gap: 12px; }
+
+.cases { display: grid; gap: 20px; }
+.case { display: grid; grid-template-columns: 176px 1fr; gap: 16px; align-items: start; }
+.case + .case { padding-top: 20px; border-top: 2px solid var(--iron); }
+.case.on { order: -1; }
+.cover, .portrait { image-rendering: pixelated; margin: 4px; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--iron); }
+.cover { width: 168px; cursor: pointer; }
+.cover:hover { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold); }
+.case-text { display: grid; gap: 8px; }
+.case-text .row { padding: 4px 0; }
+.case-more { grid-column: 1 / -1; display: grid; gap: 20px; }
+.case-more figure img { width: calc(100% - 8px); margin: 4px; box-shadow: 0 0 0 4px var(--iron); }
+.case-more figcaption { margin-top: 12px; font-size: 22px; line-height: 1.15; }
+.case-more .points { margin-bottom: 20px; }
+
+/* Projects on a computer: three to a row, the next ones underneath */
+.panel-wide { padding-block: 24px; }
+.panel-wide .cases { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.panel-wide .case { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 0; border: 0; }
+.panel-wide .cover { width: calc(100% - 8px); }
+.panel-wide .case-text { display: flex; flex: 1; flex-direction: column; padding: 0 4px; }
+.panel-wide .case-text .row { margin-top: auto; padding-top: 8px; }
+.panel-wide .case.on { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px 28px; padding-bottom: 28px; border-bottom: 2px solid var(--iron); }
+.panel-wide .case-more { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; }
+
+.stack { display: grid; gap: 18px; }
+.job { display: grid; gap: 8px; }
+.schools { display: grid; grid-template-columns: 3fr 2fr; gap: 16px 24px; }
+
+.about { display: grid; grid-template-columns: 152px 1fr; gap: 24px; align-items: start; }
+.portrait { width: 144px; }
+.about p + p { margin-top: 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px 20px; margin-top: 16px; padding-top: 16px; border-top: 2px solid var(--iron); }
+
+.sheet { display: grid; gap: 20px; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-bottom: 20px; border-bottom: 2px solid var(--iron); }
+.sheet h3 { font: 400 36px/1 'Jacquard 24', Georgia, serif; color: var(--gold-pale); }
+.sheet section ul { display: grid; gap: 12px; }
+
+.contact { display: grid; gap: 16px; justify-items: start; }
+.address { font-size: 36px; line-height: 1.1; overflow-wrap: anywhere; user-select: all; }
+.note { min-height: 1.35em; }
+.elsewhere { display: flex; gap: 32px; width: 100%; padding-top: 12px; border-top: 2px solid var(--iron); }
+.elsewhere a { display: inline-block; padding: 10px 0; color: var(--bone); text-decoration-color: var(--ember); text-decoration-thickness: 2px; }
+.elsewhere a:hover { color: var(--gold-pale); }
+
+/* small windows --------------------------------------------------------------- */
+@media (max-width: 36rem) {
+  .panel { padding: 24px 20px 28px; }
+  .panel-body { margin-right: 0; padding-right: 0; scrollbar-gutter: auto; }
+  .case, .about, .schools { grid-template-columns: 1fr; }
+  .cover { width: calc(100% - 8px); }
+  .address { font-size: 32px; }
+}
+@media (max-height: 32rem) {
+  .panel { padding-block: 14px 12px; }
+  .panel-head { padding-bottom: 10px; }
+  .actions { padding-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel { animation: none; }
+}

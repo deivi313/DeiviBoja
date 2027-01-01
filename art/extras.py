@@ -1,5 +1,5 @@
 """Everything that is not the village itself: the reaper, his raven, project covers,
-the portrait in About, window frame and favicon."""
+the portrait in About and the favicon."""
 from scene import *
 
 BONES = {
@@ -186,6 +186,20 @@ def strip(frames):
 
 
 # project covers ----------------------------------------------------------------
+def ash(rgb):
+    """Turns brown (wood, warm-lit stone) into the charcoal of the rooms. Flames and glass keep their colour."""
+    rgb = np.clip(rgb, 0, 1)
+    hi, lo = rgb.max(-1), rgb.min(-1)
+    c = np.maximum(hi - lo, 1e-6)
+    hue = 60 * (rgb[..., 1] - rgb[..., 2]) / c                     # only right where red leads, all we need
+    sat = c / np.maximum(hi, 1e-6)
+    wood = (hue > 4) & (hue < 50) & (hi < .80) & ((hi < .60) | (sat < .45)) & ((hue < 35) | (sat < .6))
+    plum = (hue > -40) & (hue <= 4) & (hi < .55) & (sat < .55)        # the same wood in shade
+    brown = (rgb[..., 0] >= hi - 1e-6) & (wood | plum)
+    grey = (rgb @ [.30, .55, .15])[..., None] * np.array([.93, .99, 1.16])
+    return np.where(brown[..., None], grey, rgb)
+
+
 def bottle(b, x, yb, w, h, col, kind=0, label=C('e9dcb4')):
     nk = max(3, w // 2 - 1)
     sh = int(h * (.62 if kind == 0 else .74))
@@ -224,7 +238,7 @@ def cover_checko(W=168, H=96):
         lantern(b, x, 2, 92, .95)
     for L in range(len(b.lights)):
         b.lights[L] = (*b.lights[L], 50)
-    return to_img(reduce_colours(b.render(), 72))
+    return to_img(reduce_colours(ash(b.render()), 72))
 
 
 HEART = ['..###...###..', '.#####.#####.', '#############', '#############', '#############', '.###########.', '..#########..', '...#######...', '....#####....', '.....###.....', '......#......']
@@ -277,7 +291,7 @@ def cover_vitalsync(W=168, H=96):
     b.ink(rack)
     b.put(rack, planks(b, C('8a6a4c'), 4, False, 3), .8, emi=C('8a6a4c') * .15)
     b.put(b.rect(0, 91, W, H), INK, 0, 0, emi=C('0a1a28'))
-    return to_img(reduce_colours(b.render(), 64))
+    return to_img(reduce_colours(ash(b.render()), 64))
 
 
 def container(b, x, y, w, h, col, seed=0, far=False):
@@ -304,7 +318,7 @@ def cover_freight(W=168, H=96):
         for j in range(int(r.integers(1, 4))):
             container(b, x, 56 - j * 8, 18, 8, pal[int(r.integers(0, 6))] * .7, far=True)
     for x in (70, 20):                                       # gantry cranes
-        c = C('b9562c') * .9
+        c = C('5d6b7c') * .9
         for m in (b.rect(x, 18, x + 3, 64), b.rect(x + 20, 18, x + 23, 64), b.rect(x - 12, 16, x + 36, 20), b.rect(x + 6, 10, x + 9, 16)):
             b.ink(m)
             b.put(m, c, .5)
@@ -324,7 +338,7 @@ def cover_freight(W=168, H=96):
     fr = b.rect(tx, ty - 10, tx + 116, ty - 6)
     b.ink(fr)
     b.put(fr, C('3a4052'), .3)
-    container(b, tx + 1, ty - 41, 84, 31, C('c2552c'))
+    container(b, tx + 1, ty - 41, 84, 31, C('4b515c'))
     tm = text_mask(b, 'FREIGHT', tx + 22, ty - 30)
     b.put(tm, C('f4e3bd'), .8, emi=C('f4e3bd') * .3)
     cab = b.poly([(tx + 89, ty - 8), (tx + 89, ty - 37), (tx + 106, ty - 37), (tx + 112, ty - 23), (tx + 120, ty - 20), (tx + 120, ty - 8)])
@@ -347,7 +361,7 @@ def cover_freight(W=168, H=96):
     fade = np.clip(1 - (b.X - tx - 121) / 40, 0, 1) * .36
     fade = np.floor(fade * 9 + bayer(H, W) * .8) / 9
     rgb = np.where(beamm[..., None], rgb + C('ffdf9a') * fade[..., None], rgb)
-    return to_img(reduce_colours(np.where(b.a[..., None], np.clip(rgb, 0, 1), sk), 80))
+    return to_img(reduce_colours(ash(np.where(b.a[..., None], rgb, sk)), 80))
 
 
 def portrait_card(W=72, H=90):
@@ -365,7 +379,7 @@ def portrait_card(W=72, H=90):
     cob, _ = cobbles(W, H, 36, 60, 90, 12, 8)
     b.put(fl, cob, .4)
     b.lights.append((46, 62, 34, 1.0, 80))
-    rgb = b.render(ground=fl)
+    rgb = ash(b.render(ground=fl))
     full = np.where(b.a[..., None], rgb, sk)
     full[84, 24:44] *= .4
     for k, x0, y0 in ((reaper_frames()[0], 25, 55), (raven_frames()[0], 3, 72)):
@@ -374,61 +388,6 @@ def portrait_card(W=72, H=90):
         m = k[..., 3] > 0
         full[y0:y0 + h, x0:x0 + w][m] = k[..., :3][m]
     return to_img(reduce_colours(full, 64))
-
-
-def frame():
-    """Nine-slice window frame: dark timber, iron corners. 48 x 48, slice 16."""
-    b = Buf(48, 48)
-    a = b.rect(0, 0, 48, 48) & ~(b.rect(0, 0, 2, 2) | b.rect(46, 0, 48, 2) | b.rect(0, 46, 2, 48) | b.rect(46, 46, 48, 48))
-    b.put(a, INK, 0, 0, emi=INK)
-    w = b.rect(1, 1, 47, 47) & a & ~(b.rect(1, 1, 3, 3) | b.rect(45, 1, 47, 3) | b.rect(1, 45, 3, 47) | b.rect(45, 45, 47, 47))
-    tim = [C('120c0c'), C('2e211d'), C('433028'), C('6a4b3a')]
-    ring = np.minimum(np.minimum(b.X, 47 - b.X), np.minimum(b.Y, 47 - b.Y))
-    for r, c in ((1, 3), (2, 2), (3, 2), (4, 1), (5, 0)):
-        b.put(w & (ring == r), INK, 0, 0, emi=tim[c])
-    grain = (hash2(b.X // 4, b.Y // 4, 4) > .8) & w & ((ring == 2) | (ring == 3))
-    b.emi[grain] = tim[1]
-    b.put(a & (ring == 6), INK, 0, 0, emi=C('05070f'))
-    b.put(a & (ring > 6), INK, 0, 0, emi=C('0a0c15'))
-    b.put(a & (ring == 7), INK, 0, 0, emi=C('171b2a'))
-    for cx, cy in ((0, 0), (36, 0), (0, 36), (36, 36)):       # iron corners
-        m = b.rect(cx, cy, cx + 12, cy + 12) & a & (ring < 7)
-        b.put(m, INK, 0, 0, emi=C('2b3243'))
-        b.put(m & (ring == 1), INK, 0, 0, emi=C('66718a'))
-        b.put(m & ((ring == 0) | (ring == 6)), INK, 0, 0, emi=INK)
-        for q in (cx, cx + 11):
-            b.put(m & (b.X == q) & (ring > 0) & (q not in (0, 47)), INK, 0, 0, emi=C('11141e'))
-        for q in (cy, cy + 11):
-            b.put(m & (b.Y == q) & (ring > 0) & (q not in (0, 47)), INK, 0, 0, emi=C('11141e'))
-        rx, ry = (4 if cx == 0 else 42), (4 if cy == 0 else 42)
-        b.put(b.rect(rx, ry, rx + 2, ry + 2), INK, 0, 0, emi=C('b06a2a'))
-    return to_img(b.emi, a)
-
-
-def room(W=400, H=250):
-    """Behind every window: a stone room lit by two lanterns."""
-    b = Buf(W, H)
-    b.z[:] = 50
-    b.put(b.rect(0, 0, W, H), bricks(b, C('5c6573'), 9, 19, 8, .5, .4), .06)
-    for x in (0, 62, W - 72, W - 10):
-        beam(b, x, 0, x + 10, H - 34, TIMBER * .9, .1)
-    beam(b, 0, 12, W, 22, TIMBER, .1)
-    b.shade(b.rect(0, 22, W, 27), .5)
-    fl = b.rect(0, H - 36, W, H)
-    b.put(fl, planks(b, C('5d4634'), 9, False, 6), .15)
-    b.shade(b.rect(0, H - 36, W, H - 33), .4)
-    for x in (34, W - 36):
-        b.put(b.rect(x, 22, x + 1, 76), C('3a3f52'), .3)
-        lamp, _ = lamppost()
-        lamp.a &= lamp.Y < 18
-        lamp.lights = [(11, 11, 120, .8)]
-        b.blit(lamp, x - 11, 74, 50)
-    for x, sd in ((14, 2), (W - 34, 5)):
-        crate(b, x, H - 20, 24, 19, sd)
-    barrel(b, 42, H - 18, 14, 19)
-    barrel(b, W - 60, H - 18, 14, 19)
-    b.lights = [(*q[:4], 50) for q in b.lights]
-    return to_img(reduce_colours(b.render() * .78, 64))
 
 
 def favicon():
@@ -460,8 +419,6 @@ def build(save):
     save(cover_vitalsync(), 'cover-vitalsync')
     save(cover_freight(), 'cover-freight')
     save(portrait_card(), 'portrait')
-    save(frame(), 'frame')
-    save(room(), 'room')
     for i, c in enumerate(clouds()):
         save(c, f'cloud-{i}')
     from pathlib import Path

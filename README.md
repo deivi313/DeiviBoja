@@ -25,4 +25,6 @@ The pictures are drawn by Python scripts in `art/` (needs `numpy` and `Pillow`).
 | `art/scene.py` | Sky, moon, hills, paving, water |
 | `art/build.py` | Places everything: `landscape()` for desktop, `portrait()` for phones |
 | `art/gothic.py` | Ruined castle, dead trees, misty forest, the branches in the corners |
-| `art/extras.py` | The skeleton and his raven, project covers, portrait, window frame, favicon |
+| `art/extras.py` | The skeleton and his raven, project covers, portrait, favicon |
+
+The room behind every pop-up is not a picture: it is one SVG in `src/components/RoomScene.jsx`, copied from `design/dark-room-reference.html`. Projects on a computer uses `src/components/CornerScene.jsx` instead, where the decoration stands along the sides of a wider panel. The panel around the text is styled in `src/components/Room.css`.
