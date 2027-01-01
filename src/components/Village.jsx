@@ -250,7 +250,9 @@ export default function Village({ ref, active, still, onEnter }) {
 
     function loop(now) {
       raf = requestAnimationFrame(loop)
-      if (now - last < 1000 / (world.current.hero?.walk || world.current.raven?.flying ? 30 : FPS)) return
+      // The walk to a door is part of opening a room, so it gets every frame. The rest keeps its slow pixel-art pace.
+      const { hero, raven } = world.current
+      if (!hero?.walk && now - last < 1000 / (raven?.flying ? 30 : FPS)) return
       const dt = Math.min(0.2, (now - last) / 1000)
       last = now
       draw(now / 1000, dt)

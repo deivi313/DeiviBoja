@@ -42,7 +42,7 @@ export default function Projects() {
             {on && (
               <div className="case-more">
                 <figure>
-                  <img src={p.shot} width="1200" height="675" alt={p.shotAlt} loading="lazy" />
+                  <img src={p.shot} width="1200" height="675" alt={p.shotAlt} loading="lazy" decoding="async" />
                   {p.shotNote && <figcaption>{p.shotNote}</figcaption>}
                 </figure>
                 <div>

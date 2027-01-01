@@ -8,7 +8,7 @@ import Experience from './rooms/Experience.jsx'
 import About from './rooms/About.jsx'
 import Cv from './rooms/Cv.jsx'
 import Contact from './rooms/Contact.jsx'
-import { me, places } from './data/content.js'
+import { me, places, projects } from './data/content.js'
 
 const ROOMS = { projects: Projects, skills: Skills, experience: Experience, about: About, cv: Cv, contact: Contact }
 
@@ -96,6 +96,12 @@ export default function App() {
     if (back.current?.checkVisibility()) back.current.focus({ preventScroll: true })
     else village.current.focus(old)
   }, [open])
+
+  // Fetch the rooms' pictures while the visitor looks at the village, so none arrive while a panel is rising.
+  useEffect(() => {
+    const t = setTimeout(() => ['/art/portrait.webp', ...projects.map((p) => p.cover)].forEach((src) => { new Image().src = src }), 1200)
+    return () => clearTimeout(t)
+  }, [])
 
   const place = places.find((p) => p.id === open)
   const Inside = open && ROOMS[open]

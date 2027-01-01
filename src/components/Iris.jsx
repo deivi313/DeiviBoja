@@ -1,7 +1,6 @@
 import { useImperativeHandle, useRef } from 'react'
 
-const STEPS = 7
-const MS = 42
+const MS = 300
 
 /** Old-game iris wipe in big square blocks, centred on a door. */
 export default function Iris({ ref }) {
@@ -21,8 +20,7 @@ export default function Iris({ ref }) {
       const cx = x / block
       const cy = y / block
       const far = Math.max(Math.hypot(cx, cy), Math.hypot(cols - cx, cy), Math.hypot(cx, rows - cy), Math.hypot(cols - cx, rows - cy))
-      for (let i = 1; i <= STEPS; i++) {
-        const q = way === 'close' ? 1 - i / STEPS : i / STEPS
+      const paint = (q) => {
         const r = far * q * q
         g.fillStyle = '#05060c'
         g.fillRect(0, 0, cols, rows)
@@ -30,8 +28,22 @@ export default function Iris({ ref }) {
           const half = Math.sqrt(Math.max(0, r * r - (yy + 0.5 - cy) ** 2))
           if (half > 0) g.clearRect(Math.round(cx - half), yy, Math.round(half * 2), 1)
         }
-        await new Promise((ok) => setTimeout(ok, MS))
       }
+      const at = (i) => paint(way === 'close' ? 1 - i : i)
+      at(0)
+      await new Promise((done) => {
+        // The clock starts on the second frame, so work that began with the wipe can't eat its first steps.
+        let frame = 0
+        let t0 = 0
+        const step = (now) => {
+          if (frame++ < 2) t0 = now
+          const i = Math.min(1, (now - t0) / MS)
+          at(i)
+          if (i < 1) requestAnimationFrame(step)
+          else done()
+        }
+        requestAnimationFrame(step)
+      })
       if (way === 'open') c.hidden = true
     },
     clear() {

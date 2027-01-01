@@ -54,6 +54,7 @@ function fit(vw, vh, roomy) {
 export default function Room({ place, onLeave, children }) {
   const dialog = useRef(null)
   const body = useRef(null)
+  const [up, setUp] = useState(false)
   const roomy = place.id === 'projects'
   const [size, setSize] = useState(() => fit(window.innerWidth, window.innerHeight, roomy))
 
@@ -62,6 +63,12 @@ export default function Room({ place, onLeave, children }) {
     if (!d.open) d.showModal()
     body.current.focus({ preventScroll: true })
     return () => d.close()
+  }, [])
+
+  // Opening a room is the heavy moment. Let it reach the screen first, so the panel's rise has every frame to itself.
+  useEffect(() => {
+    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setUp(true)) })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   useEffect(() => {
@@ -83,7 +90,7 @@ export default function Room({ place, onLeave, children }) {
         ? <CornerScene cols={size.cols} rows={size.rows} style={size.scene} />
         : <RoomScene rows={size.rows} style={size.scene} />}
       <div className="panel-place" style={size.place}>
-        <div className={size.wide ? 'panel panel-wide' : 'panel'} style={{ zoom: size.zoom }}>
+        <div className={`panel${size.wide ? ' panel-wide' : ''}${up ? ' up' : ''}`} style={{ zoom: size.zoom }}>
           {['tl', 'tr', 'bl', 'br'].map((c) => <span key={c} className={`bolt bolt-${c}`} aria-hidden="true" />)}
           <header className="panel-head">
             <h2 className="panel-title" id="room-title">{place.title}</h2>

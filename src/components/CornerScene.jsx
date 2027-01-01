@@ -1,5 +1,5 @@
-import { SceneDefs } from './RoomScene.jsx'
-import './RoomScene.css'
+import { memo } from 'react'
+import { Eyes, Moving, SceneDefs, Spider } from './RoomScene.jsx'
 
 /**
  * The chapel for rooms with a wide panel (Projects on a computer). Kept simple on purpose:
@@ -77,11 +77,6 @@ const Glow = ({ x, y, r }) => [1, 0.66, 0.36].map((k) => {
 /** The wall candle: its iron bracket starts at y. */
 const Candle = ({ x, y }) => (
   <g>
-    <g className="flame">
-      <rect x={x + 1} y={y - 13} width="1" height="5" fill="#e0773a" />
-      <rect x={x} y={y - 12} width="3" height="3" fill="#e0773a" />
-      <rect x={x + 1} y={y - 11} width="1" height="2" fill="#d9bd7e" />
-    </g>
     <rect x={x} y={y - 8} width="3" height="8" fill={INK.w} />
     <rect x={x + 2} y={y - 7} width="1" height="7" fill={INK.W} />
     <rect x={x} y={y - 6} width="1" height="2" fill="#efe9db" />
@@ -89,6 +84,14 @@ const Candle = ({ x, y }) => (
     <rect x={x - 1} y={y + 1} width="5" height="1" fill={INK.i} />
     <rect x={x + 1} y={y + 2} width="1" height="4" fill={INK.i} />
   </g>
+)
+
+const Flame = ({ x, y, of }) => (
+  <Moving className="flame" box={[x, y - 13, 3, 5]} of={of}>
+    <rect x={x + 1} y={y - 13} width="1" height="5" fill="#e0773a" />
+    <rect x={x} y={y - 12} width="3" height="3" fill="#e0773a" />
+    <rect x={x + 1} y={y - 11} width="1" height="2" fill="#d9bd7e" />
+  </Moving>
 )
 
 const Shelf = ({ x, y, width }) => (
@@ -101,46 +104,40 @@ const Shelf = ({ x, y, width }) => (
   </g>
 )
 
-const Spider = ({ x, to }) => (
-  <g className="sway" style={{ transformOrigin: `${x}px 0px` }}>
-    <rect x={x} y="0" width="1" height={to} fill="#e4dfd2" fillOpacity=".35" />
-    <use href="#room-spider" x={x - 5} y={to} />
-  </g>
-)
-
-export default function CornerScene({ cols = 320, rows = 180, style }) {
+export default memo(function CornerScene({ cols = 320, rows = 180, style }) {
   const floor = rows - 34
   const mid = Math.round((rows - 180) / 2)
   const R = cols
+  const of = [cols, rows]
   return (
-    <svg className="scene" viewBox={`0 0 ${cols} ${rows}`} style={style} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-      <SceneDefs />
-      <rect width={cols} height="6" fill="#121316" />
-      <rect y="6" width={cols} height="1" fill="#2b2e36" />
-      <rect y="7" width={cols} height={floor - 9} fill="url(#room-wall)" />
-      <g transform={`translate(0 ${floor})`}>
-        <rect y="-2" width={cols} height="1" fill="#3a3e48" />
-        <rect y="-1" width={cols} height="1" fill="#0b0c0f" />
-        <rect width={cols} height="34" fill="url(#room-floor)" />
-      </g>
-      <rect width={cols} height={rows} fill="none" stroke="#0b0c0f" strokeWidth="8" strokeOpacity=".45" />
-      <rect width={cols} height={rows} fill="none" stroke="#0b0c0f" strokeWidth="16" strokeOpacity=".2" />
+    <div className="scene" style={style} aria-hidden="true">
+      <svg className="still" viewBox={`0 0 ${cols} ${rows}`} shapeRendering="crispEdges" focusable="false">
+        <SceneDefs />
+        <rect width={cols} height="6" fill="#121316" />
+        <rect y="6" width={cols} height="1" fill="#2b2e36" />
+        <rect y="7" width={cols} height={floor - 9} fill="url(#room-wall)" />
+        <g transform={`translate(0 ${floor})`}>
+          <rect y="-2" width={cols} height="1" fill="#3a3e48" />
+          <rect y="-1" width={cols} height="1" fill="#0b0c0f" />
+          <rect width={cols} height="34" fill="url(#room-floor)" />
+        </g>
+        <rect width={cols} height={rows} fill="none" stroke="#0b0c0f" strokeWidth="8" strokeOpacity=".45" />
+        <rect width={cols} height={rows} fill="none" stroke="#0b0c0f" strokeWidth="16" strokeOpacity=".2" />
 
-      {/* left: cobweb, candle, skeleton */}
-      <use href="#room-web" />
-      <Glow x={12} y={73 + mid} r={17} />
-      <Candle x={11} y={84 + mid} />
-      <Sprite of="skeleton" x={2} y={floor - 12} />
+        {/* left: cobweb, candle, skeleton */}
+        <use href="#room-web" />
+        <Glow x={12} y={73 + mid} r={17} />
+        <Candle x={11} y={84 + mid} />
+        <Sprite of="skeleton" x={2} y={floor - 12} />
 
-      {/* right: spider, then the cat and a bottle on a shelf */}
-      <Spider x={R - 13} to={36} />
-      <Shelf x={R - 25} y={108 + mid} width={25} />
-      <Sprite of="cat" x={R - 21} y={95 + mid} />
-      <g fill="#d9bd7e">
-        <rect className="eye" x={R - 19} y={98 + mid} width="1" height="1" />
-        <rect className="eye" x={R - 15} y={98 + mid} width="1" height="1" />
-      </g>
-      <use href="#room-bottle" x={R - 6} y={94 + mid} />
-    </svg>
+        {/* right: the cat and a bottle on a shelf */}
+        <Shelf x={R - 25} y={108 + mid} width={25} />
+        <Sprite of="cat" x={R - 21} y={95 + mid} />
+        <use href="#room-bottle" x={R - 6} y={94 + mid} />
+      </svg>
+      <Flame x={11} y={84 + mid} of={of} />
+      <Spider x={R - 13} to={36} of={of} />
+      <Eyes x={R - 19} y={98 + mid} of={of} />
+    </div>
   )
-}
+})

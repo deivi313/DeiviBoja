@@ -28,3 +28,5 @@ The pictures are drawn by Python scripts in `art/` (needs `numpy` and `Pillow`).
 | `art/extras.py` | The skeleton and his raven, project covers, portrait, favicon |
 
 The room behind every pop-up is not a picture: it is one SVG in `src/components/RoomScene.jsx`, copied from `design/dark-room-reference.html`. Projects on a computer uses `src/components/CornerScene.jsx` instead, where the decoration stands along the sides of a wider panel. The panel around the text is styled in `src/components/Room.css`.
+
+To keep rooms smooth on phones, everything that moves in them is a small separate element (`Moving` in `RoomScene.jsx`) and only animates `transform` and `opacity`. Don't animate parts inside the big scene SVG: that can make the browser redraw the whole room.
